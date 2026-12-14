@@ -16,29 +16,43 @@ function Graphic({
     <img className={className} src={image(name)} alt="" aria-hidden="true" />
   );
 }
+function Navigation({ className = "" }: { className?: string }) {
+  return (
+    <nav className={className} aria-label="Main navigation">
+      {["Projects", "Skills", "About", "Contact"].map((item) => (
+        <a className="animated-link" key={item} href={`#${item.toLowerCase()}`}>
+          {item}
+        </a>
+      ))}
+    </nav>
+  );
+}
 function WorkspaceIllustration() {
   return (
     <div className="workspace-art" aria-hidden="true">
-      <div className="workspace-screen">
-        <Graphic name="imgVector234257596" />
-        <span />
+      <div className="workspace-scene">
+        <div className="workspace-screen">
+          <Graphic name="imgVector234257596" />
+          <span />
+        </div>
+        <div className="workspace-base">
+          <Graphic name="imgVector234257597" />
+        </div>
+        <Graphic name="workspace-cup" className="workspace-cup" />
       </div>
-      <div className="workspace-base">
-        <Graphic name="imgVector234257597" />
-      </div>
-      <Graphic name="workspace-cup" className="workspace-cup" />
     </div>
   );
 }
 function Sidebar() {
   return (
     <aside className="sidebar" aria-label="About Alisa">
+      <Navigation className="profile-navigation" />
       <div className="sidebar-top">
         <WorkspaceIllustration />
         <Graphic name="img3" className="cat" />
       </div>
       <div className="sidebar-body">
-        <div>
+        <div className="profile-intro">
           <img
             className="avatar"
             src={image("profile-alisa", "png")}
@@ -46,9 +60,9 @@ function Sidebar() {
           />
           <h1>Hello, I'm Alisa</h1>
           <p className="bio">
-            Digital &amp; web designer, creating websites, interfaces and visual
-            brand communication. I bring together thoughtful UX, distinctive
-            visual concepts, and motion to create cohesive digital experiences.
+            UI/UX &amp; web designer with 5+ years of experience. I design
+            websites and digital products, from mapping user flows to shaping
+            the visual direction and building design systems.
           </p>
         </div>
         <div className="sidebar-details">
@@ -67,8 +81,14 @@ function Sidebar() {
           </a>
         </div>
       </div>
-      <Graphic name="sidebar-notch-left" className="sidebar-notch sidebar-notch-left" />
-      <Graphic name="sidebar-notch-right" className="sidebar-notch sidebar-notch-right" />
+      <Graphic
+        name="sidebar-notch-left"
+        className="sidebar-notch sidebar-notch-left"
+      />
+      <Graphic
+        name="sidebar-notch-right"
+        className="sidebar-notch sidebar-notch-right"
+      />
     </aside>
   );
 }
@@ -96,8 +116,10 @@ const projects = [
   {
     title: "SEOUL language camp",
     categories: ["#education", "#languages"],
-    tags: ["website", "ui/ux", "branding"],
-    layers: [{ name: "project-seoul-language-camp", x: 0, y: 0, w: 466, h: 264 }],
+    tags: ["website", "ui/ux"],
+    layers: [
+      { name: "project-seoul-language-camp", x: 0, y: 0, w: 466, h: 264 },
+    ],
   },
   {
     title: "PERFECTION LAB",
@@ -115,7 +137,11 @@ function SectionHeading({
 }) {
   return (
     <header className={`section-heading heading-${number}`}>
-      <span className="section-number"><span>[</span><span className="section-digit">{number}</span><span>]</span></span>
+      <span className="section-number">
+        <span>[</span>
+        <span className="section-digit">{number}</span>
+        <span>]</span>
+      </span>
       <h2>{children}</h2>
     </header>
   );
@@ -123,7 +149,7 @@ function SectionHeading({
 function ProjectCard({ project }: { project: (typeof projects)[number] }) {
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const followPointer = (event: React.PointerEvent<HTMLElement>) => {
-    if (event.pointerType === "mouse") {
+    if (event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       setCursor({ x: event.clientX, y: event.clientY });
     }
   };
@@ -270,7 +296,9 @@ function About() {
         </figure>
         {facts.map(([key, text]) => (
           <p className={`fact fact-${key}`} key={key}>
-            <Graphic name="imgDecorativeDot" />
+            <span className="fact-icon">
+              <Graphic name="imgDecorativeDot" />
+            </span>
             <span>{text}</span>
           </p>
         ))}
@@ -305,7 +333,12 @@ function PortugalClock() {
       .find((part) => part.type === "timeZoneName")?.value ?? "GMT";
   return (
     <time dateTime={now.toISOString()} aria-label="Current time in Portugal">
-      portugal · {portugalTime.format(now)} {offset}
+      <span className="clock-location">
+        portugal<span className="clock-separator"> · </span>
+      </span>
+      <span className="clock-value">
+        {portugalTime.format(now)} {offset}
+      </span>
     </time>
   );
 }
@@ -355,7 +388,9 @@ function Contact() {
       <div className="contact-illustration">
         <Graphic name="contact-illustration" />
       </div>
-      <p className="copyright">© 2026 alisa korsak</p>
+      <p className="copyright">
+        <span>© 2026</span> <span>alisa korsak</span>
+      </p>
       <p className="location-time">
         <PortugalClock />
       </p>
@@ -366,30 +401,38 @@ function Contact() {
 function App() {
   useLayoutEffect(() => {
     const root = document.documentElement;
+    let frame = 0;
     const updateScale = () => {
-      // Keep the 1200px Figma composition; mobile awaits its own design.
-      const scale = Math.max(root.clientWidth, 768) / 1200;
-      root.style.setProperty("--page-scale", String(scale));
+      // Desktop follows the 1200px canvas; smaller screens use Figma's layouts.
+      const width = root.clientWidth;
+      const scale = width >= 1024 ? width / 1200 : 1;
+      const values = {
+        "--page-scale": String(scale),
+        "--mobile-art-scale": String(Math.min(1, (width - 64) / 338)),
+      };
+      for (const [name, value] of Object.entries(values)) {
+        if (root.style.getPropertyValue(name) !== value)
+          root.style.setProperty(name, value);
+      }
     };
     updateScale();
-    const observer = new ResizeObserver(updateScale);
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(updateScale);
+    });
     observer.observe(root);
     return () => {
       observer.disconnect();
+      cancelAnimationFrame(frame);
       root.style.removeProperty("--page-scale");
+      root.style.removeProperty("--mobile-art-scale");
     };
   }, []);
   return (
     <div className="page">
       <Sidebar />
       <main>
-        <nav aria-label="Main navigation">
-          {["Projects", "Skills", "About", "Contact"].map((item) => (
-            <a className="animated-link" key={item} href={`#${item.toLowerCase()}`}>
-              {item}
-            </a>
-          ))}
-        </nav>
+        <Navigation />
         <Projects />
         <Skills />
         <About />
