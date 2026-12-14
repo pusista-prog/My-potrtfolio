@@ -180,7 +180,7 @@ img {
   left: -8px;
 }
 .sidebar-notch-right {
-  right: -7px;
+  right: -8px;
 }
 .cat {
   position: absolute;
@@ -201,8 +201,8 @@ img {
   content: "";
   position: absolute;
   top: -9px;
-  left: 9px;
-  right: 9px;
+  left: 0;
+  right: 0;
   height: 9px;
   background: white;
 }
@@ -949,8 +949,9 @@ nav {
     display: none;
   }
   .sidebar {
-    height: 720px;
-    min-height: 720px;
+    height: auto;
+    min-height: calc(100vh - 32px);
+    min-height: calc(100dvh - 32px);
     gap: 9px;
   }
   .sidebar-top {
@@ -1008,13 +1009,13 @@ nav {
   }
   .sidebar-body {
     flex: 1;
-    min-height: 0;
+    min-height: auto;
     padding: 16px;
   }
   .sidebar-body::before {
     display: block;
-    left: 5px;
-    right: 5px;
+    left: 0;
+    right: 0;
   }
   .avatar {
     width: 117px;
