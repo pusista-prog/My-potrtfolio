@@ -389,7 +389,9 @@ nav {
   transition: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .project:hover .project-layers { transform: scale(1.04); }
+  .project:hover .project-layers {
+    transform: scale(1.04);
+  }
   .project {
     cursor: none;
   }
@@ -1272,5 +1274,156 @@ nav {
 }
 
 @media (max-width: 374px) {
-  .contact-illustration { bottom: 56px; }
+  .contact-illustration {
+    bottom: 56px;
+  }
+}
+
+/* Modal shell is small; the case content and its styles load on demand. */
+.case-dialog {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: transparent;
+  color: var(--blue);
+  overflow: hidden;
+}
+.case-dialog::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 calc(248px * var(--page-scale));
+  background: var(--paper);
+}
+.case-dialog::backdrop {
+  background: transparent;
+}
+.case-panel {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: calc(249px * var(--page-scale));
+  right: calc(11px * var(--page-scale));
+  border-radius: calc(4px * var(--page-scale));
+  background: #fff;
+  overflow: hidden;
+  animation: case-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.case-dialog[data-state="closing"] .case-panel {
+  animation: case-exit 240ms ease-in both;
+}
+.case-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--blue) transparent;
+}
+.case-scroll:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.case-content {
+  zoom: var(--page-scale);
+}
+.case-close {
+  position: absolute;
+  z-index: 2;
+  top: calc(10px * var(--page-scale));
+  right: calc(10px * var(--page-scale));
+  width: calc(24px * var(--page-scale));
+  height: calc(24px * var(--page-scale));
+  border: 1px solid var(--blue);
+  border-radius: calc(4px * var(--page-scale));
+  color: #2996df;
+  background: #fff;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+.case-close::before,
+.case-close::after {
+  content: "";
+  position: absolute;
+  width: 60%;
+  height: 1px;
+  background: currentColor;
+  left: 20%;
+  top: calc(50% - 0.5px);
+  transform: rotate(45deg);
+}
+.case-close::after {
+  transform: rotate(-45deg);
+}
+.case-close:hover,
+.case-close:focus-visible {
+  background: #2996df;
+  color: #fff;
+}
+.case-loading {
+  padding: 20px;
+}
+.case-loading h1 {
+  font-size: 40px;
+  line-height: 1;
+  margin-bottom: 20px;
+}
+@keyframes case-enter {
+  from {
+    transform: translateX(calc(100% + 12px));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes case-exit {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100% + 12px));
+  }
+}
+@media (max-width: 1023px) {
+  .case-dialog::before {
+    left: 0;
+  }
+  .case-panel {
+    inset: 24px;
+    border-radius: 4px;
+  }
+  .case-content {
+    zoom: 1;
+  }
+  .case-close {
+    top: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+  }
+}
+@media (max-width: 600px) {
+  .case-panel {
+    inset: 0;
+    border-radius: 0;
+  }
+  .case-close {
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-panel,
+  .case-dialog[data-state="closing"] .case-panel {
+    animation: none;
+  }
 }

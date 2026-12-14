@@ -26,3 +26,25 @@ Responsive layouts follow the supplied Figma frames on page `6813:106`:
 Existing local graphics are reused at their design proportions. The cat blinks every four seconds and respects reduced-motion preferences. Project previews animate on hover and keyboard focus, with Learn More following the mouse cursor; project-page navigation is not enabled yet. Navigation scrolls to sections, CONTACT opens email, the footer email copies to the clipboard with a status message, and Telegram opens the supplied profile. Clipboard copying requires HTTPS or localhost. The footer clock follows Europe/Lisbon time, updates automatically, and accounts for daylight saving time. The Built with React credit describes the actual React + TypeScript stack, built with Vite.
 
 PP Telegraf Ultrabold and Regular are supplied by the project owner. Section numbers use Regular; headings use Ultrabold. Roboto Mono uses Light for the former Regular text, with Regular for the labels that previously used Medium. Roboto Mono is bundled with its license in `public/fonts/`.
+
+## Match Point case
+
+The first project opens a native modal dialog that slides over the right content area. The desktop profile stays visible. The panel scrolls independently, keeps its close button accessible, closes on Escape, traps keyboard focus, and restores the homepage scroll position and trigger focus. It supports reduced motion and adapts to phone/tablet viewports.
+
+`CaseDialog.tsx` contains the small modal shell. `cases/MatchPointCase.tsx` and its stylesheet are dynamically imported only when the case is opened. The first load is cached for subsequent openings. Media URLs are deliberately absent until the original files are supplied; 14 named proportional placeholders preserve the Figma composition.
+
+To attach delivered files, fill the `mediaFiles` mapping in `src/cases/MatchPointCase.tsx`. Slots accept `{ kind: "image", src, alt }` or `{ kind: "video", src, poster }`. `CaseMedia.tsx` activates media within 500px of the panel’s own scroll viewport. Images use lazy loading and async decoding. Videos use controls and `preload="none"`, pause outside view, and release their source on unmount. The dialog pauses videos immediately when closing.
+
+| Slot                                        | Figma size     |
+| ------------------------------------------- | -------------- |
+| hero                                        | 921 × 485      |
+| booking-ctas                                | 294 × 442      |
+| booking-flow                                | 295 × 442      |
+| phone-closeup                               | 921 × 485      |
+| visual-direction                            | 598 × 261      |
+| coaches                                     | 455 × 496      |
+| community                                   | 456 × 496      |
+| group-lessons, duo-lessons, private-lessons | 144 × 313 each |
+| website-motion                              | 921 × 639      |
+| merchandise-bag, merchandise-shirt          | 455 × 473 each |
+| merchandise-poster                          | 921 × 503      |

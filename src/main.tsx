@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
+import CaseDialog from "./CaseDialog";
 
 const email = "alisavkorsak@gmail.com";
 const image = (name: string, ext = "svg") => `/images/${name}.${ext}`;
@@ -146,10 +147,19 @@ function SectionHeading({
     </header>
   );
 }
-function ProjectCard({ project }: { project: (typeof projects)[number] }) {
+function ProjectCard({
+  project,
+  onOpen,
+}: {
+  project: (typeof projects)[number];
+  onOpen?: () => void;
+}) {
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const followPointer = (event: React.PointerEvent<HTMLElement>) => {
-    if (event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    if (
+      event.pointerType === "mouse" &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
       setCursor({ x: event.clientX, y: event.clientY });
     }
   };
@@ -157,7 +167,30 @@ function ProjectCard({ project }: { project: (typeof projects)[number] }) {
     <article
       className="project"
       tabIndex={0}
-      aria-label={`${project.title} project preview`}
+      aria-label={
+        onOpen ? "Open Match Point case" : `${project.title} project preview`
+      }
+      role={onOpen ? "button" : undefined}
+      aria-haspopup={onOpen ? "dialog" : undefined}
+      onClick={
+        onOpen
+          ? () => {
+              setCursor(null);
+              onOpen();
+            }
+          : undefined
+      }
+      onKeyDown={
+        onOpen
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setCursor(null);
+                onOpen();
+              }
+            }
+          : undefined
+      }
       onPointerEnter={followPointer}
       onPointerMove={followPointer}
       onPointerLeave={() => setCursor(null)}
@@ -206,7 +239,7 @@ function ProjectCard({ project }: { project: (typeof projects)[number] }) {
     </article>
   );
 }
-function Projects() {
+function Projects({ onOpenMatchPoint }: { onOpenMatchPoint: () => void }) {
   return (
     <section id="projects" className="projects">
       <SectionHeading number={1}>
@@ -214,8 +247,12 @@ function Projects() {
         <br />I worked on
       </SectionHeading>
       <div className="project-grid">
-        {projects.map((project) => (
-          <ProjectCard key={project.title} project={project} />
+        {projects.map((project, index) => (
+          <ProjectCard
+            key={project.title}
+            project={project}
+            onOpen={index === 0 ? onOpenMatchPoint : undefined}
+          />
         ))}
       </div>
     </section>
@@ -399,6 +436,7 @@ function Contact() {
   );
 }
 function App() {
+  const [caseOpen, setCaseOpen] = useState(false);
   useLayoutEffect(() => {
     const root = document.documentElement;
     let frame = 0;
@@ -433,11 +471,12 @@ function App() {
       <Sidebar />
       <main>
         <Navigation />
-        <Projects />
+        <Projects onOpenMatchPoint={() => setCaseOpen(true)} />
         <Skills />
         <About />
         <Contact />
       </main>
+      {caseOpen && <CaseDialog onClose={() => setCaseOpen(false)} />}
     </div>
   );
 }
